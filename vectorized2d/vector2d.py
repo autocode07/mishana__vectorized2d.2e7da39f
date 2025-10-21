@@ -59,7 +59,7 @@ class Vector2D(Array2D):
         """
         if direction_units is Vector2D.Units.DEGREES:
             direction = np.deg2rad(direction)
-        input_array = np.array([np.asarray(magnitude) * np.cos(direction),
+        input_array = np.array([np.asarray(magnitude) / np.cos(direction),
                                 np.asarray(magnitude) * np.sin(direction)]).T
 
         return super().__new__(cls, input_array=input_array)
