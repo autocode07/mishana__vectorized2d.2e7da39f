@@ -18,6 +18,23 @@ class Vector2D(Array2D):
         RADIANS = 0
         DEGREES = 1
 
+    @staticmethod
+    @njit
+    def _calc_angle_diff(direction_from: np.ndarray, direction_to: np.ndarray) -> np.ndarray:
+        raw_diff = direction_to - direction_from
+        diff = np.abs(raw_diff) % (2 * np.pi)
+        diff[diff > np.pi] = 2 * np.pi - diff[diff > np.pi]
+
+        mask = ((raw_diff >= -np.pi) & (raw_diff <= 0)) | ((raw_diff >= np.pi) & (raw_diff <= 2 * np.pi))
+        diff[mask] *= -1
+        return diff
+
+    @staticmethod
+    @njit
+    def _project_onto(v: Vector2D, onto_unit: Vector2D) -> np.ndarray:
+        projection_magnitude = (v[:, 0] * onto_unit[:, 0] + v[:, 1] * onto_unit[:, 1]).reshape(-1, 1)
+        return projection_magnitude * onto_unit
+
     def __new__(cls,
                 *,  # make magnitude and direction keyword-only arguments
                 magnitude: Union[float, np.ndarray, Iterable[float]],
@@ -66,9 +83,8 @@ class Vector2D(Array2D):
 
     @staticmethod
     @njit
-    def _project_onto(v: Vector2D, onto_unit: Vector2D) -> np.ndarray:
-        projection_magnitude = (v[:, 0] * onto_unit[:, 0] + v[:, 1] * onto_unit[:, 1]).reshape(-1, 1)
-        return projection_magnitude * onto_unit
+    def _direction(v: Vector2D) -> np.ndarray:
+        return np.arctan2(v[:, 1], v[:, 0]) % (2 * np.pi)
 
     def project_onto(self, onto: Vector2D) -> Vector2D:
         onto_unit = onto.normalized()
@@ -84,28 +100,12 @@ class Vector2D(Array2D):
         new_direction = self.direction + rotation_angle
         return Vector2D(magnitude=self.norm, direction=new_direction)
 
-    @staticmethod
-    @njit
-    def _calc_angle_diff(direction_from: np.ndarray, direction_to: np.ndarray) -> np.ndarray:
-        raw_diff = direction_to - direction_from
-        diff = np.abs(raw_diff) % (2 * np.pi)
-        diff[diff > np.pi] = 2 * np.pi - diff[diff > np.pi]
-
-        mask = ((raw_diff >= -np.pi) & (raw_diff <= 0)) | ((raw_diff >= np.pi) & (raw_diff <= 2 * np.pi))
-        diff[mask] *= -1
-        return diff
-
     def angle_to(self, v_towards: Vector2D):
         """
         Returns the angle between the current vector(s) and v_towards.
         The angle is defined such that [(self.direction + angle) % 2*pi = v_towards.direction]
         """
         return self._calc_angle_diff(direction_from=self.direction, direction_to=v_towards.direction)
-
-    @staticmethod
-    @njit
-    def _direction(v: Vector2D) -> np.ndarray:
-        return np.arctan2(v[:, 1], v[:, 0]) % (2 * np.pi)
 
     @property
     def direction(self) -> np.ndarray:
