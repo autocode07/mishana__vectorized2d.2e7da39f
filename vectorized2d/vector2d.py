@@ -102,11 +102,6 @@ class Vector2D(Array2D):
         """
         return self._calc_angle_diff(direction_from=self.direction, direction_to=v_towards.direction)
 
-    @staticmethod
-    @njit
-    def _direction(v: Vector2D) -> np.ndarray:
-        return np.arctan2(v[:, 1], v[:, 0]) % (2 * np.pi)
-
     @property
     def direction(self) -> np.ndarray:
         """
