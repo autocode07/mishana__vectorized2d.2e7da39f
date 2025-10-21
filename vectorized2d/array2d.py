@@ -171,8 +171,9 @@ class Array2D(np.ndarray):
 
     @staticmethod
     @njit
-    def _norm(a: Array2D) -> np.ndarray:
-        return np.sqrt(a[:, 0] ** 2 + a[:, 1] ** 2)
+    def _norm(a: Array2D):
+        """TODO: Implement this function"""
+        pass
 
     @property
     def norm(self) -> np.ndarray:
